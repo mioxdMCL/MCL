@@ -1,0 +1,2 @@
+Mio Craft Launcher v1.20.1
+主程序当前版本：1.20.1（正式版，VersionCode 120）。
