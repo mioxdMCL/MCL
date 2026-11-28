@@ -114,8 +114,6 @@ Public Class MySkin
             End If
             '脸层
             ImgBack.Source = Image.Clip(Scale * 8, Scale * 8, Scale * 8, Scale * 8)
-            '同步到侧边栏头像
-            RunInUi(Sub() If FrmMain IsNot Nothing AndAlso FrmMain.NavAvatar IsNot Nothing Then FrmMain.NavAvatar.Source = ImgBack.Source)
             Logger.Info($"载入头像成功：{Loader.Name}")
         Catch ex As Exception
             Logger.Error(ex, $"载入头像失败（{If(Address, "null")},{Loader.Name}）", LogBehavior.Toast)

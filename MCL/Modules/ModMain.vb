@@ -458,11 +458,11 @@ EndHint:
         ''' </summary>
         Public ShowInSearch As Boolean = True
         ''' <summary>
-        ''' 是否在公开版的 PCL 中显示（这会影响主页与搜索）。默认为 True。
+        ''' 是否在公开版的 MCL 中显示（这会影响主页与搜索）。默认为 True。
         ''' </summary>
         Public ShowInPublic As Boolean = True
         ''' <summary>
-        ''' 是否在快照版的 PCL 中显示（这会影响主页与搜索）。默认为 True。
+        ''' 是否在快照版的 MCL 中显示（这会影响主页与搜索）。默认为 True。
         ''' </summary>
         Public ShowInSnapshot As Boolean = True
 
@@ -592,7 +592,7 @@ EndHint:
                             End Select
                         Next
                     End If
-                    Logger.Info($"已扫描 PCL 文件夹下的帮助文件，目前总计 {FileList.Count} 条")
+                    Logger.Info($"已扫描 MCL 文件夹下的帮助文件，目前总计 {FileList.Count} 条")
                     '读取自带文件
                     For Each File In DirectoryUtils.EnumerateFiles(PathTemp & "Help", True)
                         '跳过非 json 文件与以 . 开头的文件夹
@@ -780,7 +780,7 @@ NextFile:
 #Region "系统"
 
     ''' <summary>
-    ''' 把某个 PCL 窗口拖到最前面。
+    ''' 把某个 MCL 窗口拖到最前面。
     ''' </summary>
     Public Sub ShowWindowToTop(Handle As IntPtr)
         Try

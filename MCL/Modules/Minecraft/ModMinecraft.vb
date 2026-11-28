@@ -71,7 +71,7 @@
                     End If
                 Next
             Catch ex As Exception
-                Logger.Warn(ex, "扫描 PCL 所在文件夹中是否有 MC 文件夹失败")
+                Logger.Warn(ex, "扫描 MCL 所在文件夹中是否有 MC 文件夹失败")
             End Try
 
             '扫描官启文件夹
@@ -328,7 +328,7 @@
                 Try
                     Dim Result = New McVersion(Name, JsonObject, JsonVersion)
                     _Version = Result
-                    If Result.VanillaName = "Unknown" Then Info = "PCL 无法识别该版本的 MC 版本号"
+                    If Result.VanillaName = "Unknown" Then Info = "MCL 无法识别该版本的 MC 版本号"
                 Catch ex As Exception
                     Logger.Warn(ex, "识别 Minecraft 版本时出错")
                     _Version = New McVersion("Unknown")
@@ -939,7 +939,7 @@ ExitDataLoad:
     ''' </summary>
     Public McInstanceListForceRefresh As Boolean = False
     ''' <summary>
-    ''' 是否为本次打开 PCL 后第一次加载版本列表。
+    ''' 是否为本次打开 MCL 后第一次加载版本列表。
     ''' 这会清理所有 .pclignore 文件，而非跳过这些对应版本。
     ''' </summary>
     Private IsFirstMcInstanceListLoad As Boolean = True
