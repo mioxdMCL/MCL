@@ -182,21 +182,29 @@ Friend Module ModSecret
             RunInUiWait(Sub() Hint("正在检查更新……"))
             Dim Json As JObject = NetRequestByClientRetry("https://api.github.com/repos/" & UpdateRepo & "/releases/latest", RequireJson:=True).DeserializeJson()
             Dim Tag As String = Json("tag_name").ToString()
-            Dim NewVersion As Integer = 0
-            Integer.TryParse(Tag, NewVersion)
             Dim ExeUrl As String = ""
             For Each Asset As JObject In Json("assets")
-                If Asset("name").ToString().ToLower() = "mcl.exe" Then
+                Dim AssetName As String = Asset("name").ToString().ToLower()
+                If AssetName = "mcl.exe" OrElse AssetName = "mio-craft-launcher.exe" Then
                     ExeUrl = Asset("browser_download_url").ToString()
                     Exit For
                 End If
             Next
-            If NewVersion > VersionCode Then
+            '版本判断：去掉前导 v 后，纯数字 tag 按 VersionCode 比较；否则按语义版本号与 VersionBaseName 比较
+            Dim TagClean As String = Tag.TrimStart("v"c, "V"c).Trim()
+            Dim TagCode As Integer = 0
+            Dim IsNewVersion As Boolean
+            If Integer.TryParse(TagClean, TagCode) Then
+                IsNewVersion = TagCode > VersionCode
+            Else
+                IsNewVersion = McUtils.CompareVersion(TagClean, VersionBaseName) > 0
+            End If
+            If IsNewVersion Then
                 If ExeUrl = "" Then
-                    RunInUiWait(Sub() MyMsgBox($"发现新版本 {Tag}，但该 Release 中未找到 MCL.exe 文件，请通知作者补传。", "更新"))
+                    RunInUiWait(Sub() MyMsgBox($"发现新版本 {Tag}，但该 Release 中未找到启动器安装包（MCL.exe / Mio-Craft-Launcher.exe），请通知作者补传。", "更新"))
                     Return
                 End If
-                Dim ShouldUpdate As Integer = RunInUiWait(Of Integer)(Function() MyMsgBox($"发现新版本：{Tag}（当前版本：{VersionCode}）" & vbCrLf & "是否下载并更新？", "发现新版本", "更新", "取消"))
+                Dim ShouldUpdate As Integer = RunInUiWait(Of Integer)(Function() MyMsgBox($"发现新版本：{Tag}（当前版本：{VersionBaseName}）" & vbCrLf & "是否下载并更新？", "发现新版本", "更新", "取消"))
                 If ShouldUpdate = 1 Then
                     RunInUiWait(Sub() Hint("正在下载新版本……"))
                     NetDownloadByClient(ExeUrl, Paths.Base & "MCL\MCL.exe")
