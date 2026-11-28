@@ -460,6 +460,7 @@ Public Class FormMain
                 DlClientListMojangLoader.Start(1) 'MCL 会同时根据这里的加载结果决定是否使用官方源进行下载
                 RunCountSub()
                 ServerLoader.Start()
+                UpdateCheckOnStartup() '启动后后台自动检查更新，有新版再询问玩家是否更新
                 RunInNewThread(AddressOf TryClearTaskTemp, "TryClearTaskTemp", ThreadPriority.BelowNormal)
             Catch ex As Exception
                 Logger.Error(ex, "初始化加载池运行失败")

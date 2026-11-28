@@ -175,11 +175,19 @@ Friend Module ModSecret
     Public Const UpdateRepo As String = "mioxdMCL/MCL"
 
     Friend Sub UpdateCheckByButton()
-        RunInNewThread(AddressOf UpdateCheckThread, "MCL UpdateCheck", ThreadPriority.Normal)
+        RunInNewThread(Sub() UpdateCheckThread(False), "MCL UpdateCheck", ThreadPriority.Normal)
     End Sub
-    Private Sub UpdateCheckThread()
+
+    ''' <summary>启动时后台自动检查更新：有新版才弹窗询问是否更新，无更新或检查失败时静默</summary>
+    Friend Sub UpdateCheckOnStartup()
+        '用户在设置中关闭了更新提示，则不自动检查
+        If Settings.Get(Of Integer)("SystemSystemUpdate") = 3 Then Return
+        RunInNewThread(Sub() UpdateCheckThread(True), "MCL AutoUpdateCheck", ThreadPriority.BelowNormal)
+    End Sub
+
+    Private Sub UpdateCheckThread(AutoCheck As Boolean)
         Try
-            RunInUiWait(Sub() Hint("正在检查更新……"))
+            If Not AutoCheck Then RunInUiWait(Sub() Hint("正在检查更新……"))
             Dim Json As JObject = NetRequestByClientRetry("https://api.github.com/repos/" & UpdateRepo & "/releases/latest", RequireJson:=True).DeserializeJson()
             Dim Tag As String = Json("tag_name").ToString()
             Dim ExeUrl As String = ""
@@ -201,7 +209,7 @@ Friend Module ModSecret
             End If
             If IsNewVersion Then
                 If ExeUrl = "" Then
-                    RunInUiWait(Sub() MyMsgBox($"发现新版本 {Tag}，但该 Release 中未找到启动器安装包（MCL.exe / Mio-Craft-Launcher.exe），请通知作者补传。", "更新"))
+                    If Not AutoCheck Then RunInUiWait(Sub() MyMsgBox($"发现新版本 {Tag}，但该 Release 中未找到启动器安装包（MCL.exe / Mio-Craft-Launcher.exe），请通知作者补传。", "更新"))
                     Return
                 End If
                 Dim ShouldUpdate As Integer = RunInUiWait(Of Integer)(Function() MyMsgBox($"发现新版本：{Tag}（当前版本：{VersionBaseName}）" & vbCrLf & "是否下载并更新？", "发现新版本", "更新", "取消"))
@@ -216,10 +224,14 @@ Friend Module ModSecret
                     End If
                 End If
             Else
-                RunInUiWait(Sub() MyMsgBox("当前已是最新版本。", "更新"))
+                If Not AutoCheck Then RunInUiWait(Sub() MyMsgBox("当前已是最新版本。", "更新"))
             End If
         Catch ex As Exception
-            RunInUiWait(Sub() MyMsgBox("检查更新失败：" & ex.Message, "更新"))
+            If AutoCheck Then
+                Logger.Warn(ex, "启动自动检查更新失败")
+            Else
+                RunInUiWait(Sub() MyMsgBox("检查更新失败：" & ex.Message, "更新"))
+            End If
         End Try
     End Sub
 
