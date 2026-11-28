@@ -46,7 +46,7 @@ Public Class PageInstanceExport
     End Sub
 
 #Region "子选项"
-    Private SubOptionBlackList As String() = {"Quark Programmer Art.zip", "+ EuphoriaPatches_", "PCL2 Skin.zip"}
+    Private SubOptionBlackList As String() = {"Quark Programmer Art.zip", "+ EuphoriaPatches_", "MCL2 Skin.zip"}
 
     ''' <summary>
     ''' 动态生成子文件夹下的选项，例如资源包、存档等。
@@ -333,10 +333,10 @@ Public Class PageInstanceExport
             ConfigLines.Add($"# 当版本设置中选择了 {vbLQ}使用版本文件夹中的 Java{vbRQ} 时，是否打包版本文件夹中的 Java。")
             ConfigLines.Add("IncludeJava:" & CheckOptionsJava.Checked)
             ConfigLines.Add("")
-            ConfigLines.Add("# 是否打包正式版 PCL，以便没有启动器的玩家安装整合包。")
+            ConfigLines.Add("# 是否打包正式版 MCL，以便没有启动器的玩家安装整合包。")
             ConfigLines.Add("IncludeLauncher:" & CheckOptionsPcl.Checked)
             ConfigLines.Add("")
-            ConfigLines.Add("# 是否打包 PCL 个性化内容，例如功能隐藏设置、主页、背景音乐和图片等。")
+            ConfigLines.Add("# 是否打包 MCL 个性化内容，例如功能隐藏设置、主页、背景音乐和图片等。")
             ConfigLines.Add("IncludeLauncherCustom:" & CheckOptionsPclCustom.Checked)
             ConfigLines.Add("")
             ConfigLines.Add("# 是否将 Mod、资源包、光影包的文件直接放入整合包中，这样在导入时就无需联网下载它们。")
@@ -464,8 +464,8 @@ Public Class PageInstanceExport
         Dim PathIndie As String = TargetInstance.PathIndie
         Dim CheckHostedAssets As Boolean = Not CheckAdvancedInclude.Checked
         Dim ModrinthUploadMode As Boolean = CheckAdvancedModrinth.Checked
-        Dim IncludePCL As Boolean = CheckOptionsPcl.Checked
-        Dim IncludePCLCustom As Boolean = IncludePCL AndAlso CheckOptionsPclCustom.Checked
+        Dim IncludeMCL As Boolean = CheckOptionsPcl.Checked
+        Dim IncludeMCLCustom As Boolean = IncludeMCL AndAlso CheckOptionsPclCustom.Checked
         Dim AllRules = StandardizeLines(GetAllRules(), True).ToList()
         Dim AllExtraFiles = StandardizeLines(GetExtraFileLines(), False).ToList()
         Logger.Info($"准备导出整合包，共有 {AllRules.Count} 条规则，{AllExtraFiles.Count} 条追加内容行")
@@ -473,13 +473,13 @@ Public Class PageInstanceExport
         '构造步骤加载器
         Dim Loaders As New List(Of LoaderBase)
 
-#Region "准备 PCL 文件"
+#Region "准备 MCL 文件"
 
-        If BuildType <> BuildTypes.Release AndAlso IncludePCL Then
-            Loaders.Add(New LoaderTask(Of Integer, Integer)("下载 PCL 正式版",
+        If BuildType <> BuildTypes.Release AndAlso IncludeMCL Then
+            Loaders.Add(New LoaderTask(Of Integer, Integer)("下载 MCL 正式版",
             Sub(Loader As LoaderTask(Of Integer, Integer))
-                DownloadLatestPCL(Loader)
-                FileUtils.Copy(PathTemp & "Latest.exe", CacheFolder & "Plain Craft Launcher.exe")
+                DownloadLatestMCL(Loader)
+                FileUtils.Copy(PathTemp & "Latest.exe", CacheFolder & "MCL.exe")
             End Sub) With {.ProgressWeight = 0.5, .Block = False})
         End If
 
@@ -545,7 +545,7 @@ Public Class PageInstanceExport
             End If
             Loader.Progress = 0.95
             '复制追加内容到根目录
-            Dim BaseFolder As String = If(IncludePCL, CacheFolder, CacheFolder & "modpack\")
+            Dim BaseFolder As String = If(IncludeMCL, CacheFolder, CacheFolder & "modpack\")
             For Each Line In AllExtraFiles
                 If Line.EndsWithF("\") OrElse Line.EndsWithF("/") Then
                     If DirectoryUtils.Exists(Line) Then
@@ -562,13 +562,13 @@ Public Class PageInstanceExport
                 End If
             Next
             Loader.Progress = 0.97
-            '复制 PCL 版本设置
+            '复制 MCL 版本设置
             If DirectoryUtils.Exists(TargetInstance.PathVersion & "PCL\") Then DirectoryUtils.Copy(TargetInstance.PathVersion & "PCL\", OverridesFolder & "PCL\")
             WriteIni(OverridesFolder & "PCL\Setup.ini", "IsStar", False)
-            '复制 PCL 本体（正式版）
-            If BuildType = BuildTypes.Release AndAlso IncludePCL Then FileUtils.Copy(PathExe, CacheFolder & "Plain Craft Launcher.exe")
-            '复制 PCL 个性化内容
-            If IncludePCLCustom Then
+            '复制 MCL 本体（正式版）
+            If BuildType = BuildTypes.Release AndAlso IncludeMCL Then FileUtils.Copy(PathExe, CacheFolder & "MCL.exe")
+            '复制 MCL 个性化内容
+            If IncludeMCLCustom Then
                 If DirectoryUtils.Exists(Paths.Base & "MCL\Pictures\") Then DirectoryUtils.Copy(Paths.Base & "MCL\Pictures\", CacheFolder & "PCL\Pictures\")
                 If DirectoryUtils.Exists(Paths.Base & "MCL\Musics\") Then DirectoryUtils.Copy(Paths.Base & "MCL\Musics\", CacheFolder & "PCL\Musics\")
                 If DirectoryUtils.Exists(Paths.Base & "MCL\Help\") Then DirectoryUtils.Copy(Paths.Base & "MCL\Help\", CacheFolder & "PCL\Help\")
@@ -701,7 +701,7 @@ Public Class PageInstanceExport
             }
             FileUtils.Write(CacheFolder & "modpack\modrinth.index.json", ResultJson.ToString(Newtonsoft.Json.Formatting.Indented))
             '打包
-            If IncludePCL Then
+            If IncludeMCL Then
                 '首次压缩整合包
                 FileUtils.CreateZipFromDirectory(CacheFolder & "modpack.mrpack", CacheFolder & "modpack\")
                 Loader.Progress = 0.5

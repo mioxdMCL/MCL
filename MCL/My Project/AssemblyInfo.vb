@@ -39,7 +39,7 @@ Imports System.Runtime.InteropServices
 
 
 '如果此项目向 COM 公开，则下列 GUID 用于类型库的 ID
-<Assembly: Guid("fc6bb5fb-fe5c-4b25-84d7-2effb821c4bd")>
+<Assembly: Guid("")>
 
 ' 程序集的版本信息由下列四个值组成: 
 '

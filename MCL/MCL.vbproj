@@ -213,7 +213,7 @@
 
 
     <Compile Include="Controls\MyVirtualizingElement.vb" />
-    <Compile Include="Modules\Base\PclLogger.vb" />
+    <Compile Include="Modules\Base\MclLogger.vb" />
     <Compile Include="Modules\Resource\LocalResourceFile.vb" />
     <Compile Include="Modules\Resource\ResourceProject.vb" />
     <Compile Include="Modules\Resource\ResourceVersion.vb" />
@@ -862,7 +862,7 @@
     <Resource Include="Images\Icons\NoIcon.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Heads\PCL2.png" />
+    <Resource Include="Images\Heads\MCL2.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\Heads\00ll00.png" />

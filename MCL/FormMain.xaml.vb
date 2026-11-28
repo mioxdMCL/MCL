@@ -11,9 +11,6 @@ Public Class FormMain
         Dim FeatureList As New List(Of KeyValuePair(Of Integer, String))
         '统计更新日志条目
         If BuildType = BuildTypes.Release Then
-            If LastVersion < 413 Then 'Release 2.99.0.0
-                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "删除：为遵守相关法律法规，MCL 暂时不再提供 MC 下载功能，非常抱歉 qwq……"))
-            End If
             If LastVersion < 411 Then 'Release 2.14.0.0
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "新增：允许修改、添加、移除、更新已安装版本的各个组件，可从版本设置中进入"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "优化：启动游戏时允许按 Esc 取消"))
@@ -103,9 +100,6 @@ Public Class FormMain
             '3：BUG+ IMP* FEAT-
             '2：BUG* IMP-
             '1：BUG-
-            If LastVersion < 414 Then 'Snapshot 2.99.0.0
-                FeatureList.Add(New KeyValuePair(Of Integer, String)(5, "删除：为遵守相关法律法规，MCL 暂时不再提供 MC 下载功能，非常抱歉 qwq……"))
-            End If
             If LastVersion < 412 Then 'Snapshot 2.14.0.0
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(4, "新增：允许修改、添加、移除、更新已安装版本的各个组件，可从版本设置中进入"))
                 FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "优化：启动游戏时允许按 Esc 取消"))
@@ -243,7 +237,7 @@ Public Class FormMain
                 '    FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "优化：使用离线登录也可以直接加入联机房间了"))
                 '    FeatureList.Add(New KeyValuePair(Of Integer, String)(3, "优化：会从所有共享节点中自动选择负载最低的进行中继连接"))
                 '    FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "优化：若复制了邀请码，则可以直接快速加入房间"))
-                '    FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "优化：关闭 PCL 时总是会提示是否退出联机，防止在关闭 PCL 时无意地关闭或退出了房间"))
+                '    FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "优化：关闭 MCL 时总是会提示是否退出联机，防止在关闭 MCL 时无意地关闭或退出了房间"))
                 '    FeatureList.Add(New KeyValuePair(Of Integer, String)(2, "新增：允许自定义要连接的节点"))
                 'End If
                 FeatureCount += 9
@@ -273,7 +267,7 @@ Public Class FormMain
         '输出更新日志
         RunInNewThread(
         Sub()
-            If MyMsgBox(Content, "PCL 已更新至" & VersionDisplay, "确定", "完整更新日志") = 2 Then
+            If MyMsgBox(Content, "MCL 已更新至" & VersionDisplay, "确定", "完整更新日志") = 2 Then
                 OpenWebsite("https://meloong.com/afd/a/LTCat?tab=feed")
             End If
         End Sub, "UpdateLog Output")
@@ -299,10 +293,10 @@ Public Class FormMain
         '版本隔离设置迁移
         If Not Settings.HasSaved("LaunchArgumentIndieV2") Then
             If Settings.HasSaved("LaunchArgumentIndie") Then
-                Logger.Info("从老 PCL 迁移版本隔离")
+                Logger.Info("从老 MCL 迁移版本隔离")
                 Settings.Set("LaunchArgumentIndieV2", Settings.Get(Of Integer)("LaunchArgumentIndie"))
             ElseIf HasIniKey("Setup", "LaunchVersionSelect") Then
-                Logger.Info("从老 PCL 升级，但此前未调整版本隔离，使用老的版本隔离默认值")
+                Logger.Info("从老 MCL 升级，但此前未调整版本隔离，使用老的版本隔离默认值")
                 Settings.Set("LaunchArgumentIndieV2", Settings.GetDefault("LaunchArgumentIndie"))
             Else
                 Logger.Info("全新的 MCL，使用新的版本隔离默认值")
@@ -339,8 +333,8 @@ Public Class FormMain
         PageRight = FrmLaunchRight
         FrmLaunchRight.PageState = MyPageRight.PageStates.ContentStay
         '模式提醒
-        If BuildType = BuildTypes.Debug Then Hint("[开发者模式] PCL 正以开发者模式运行，这可能会造成严重的性能下降，请务必立即向开发者反馈此问题！", HintType.Red)
-        If ModeDebug Then Hint("[调试模式] PCL 正以调试模式运行，这可能会导致性能下降，若无必要请不要开启！")
+        If BuildType = BuildTypes.Debug Then Hint("[开发者模式] MCL 正以开发者模式运行，这可能会造成严重的性能下降，请务必立即向开发者反馈此问题！", HintType.Red)
+        If ModeDebug Then Hint("[调试模式] MCL 正以调试模式运行，这可能会导致性能下降，若无必要请不要开启！")
         '尽早执行的加载池
         McFolderListLoader.Start(0) '为了让下载已存在文件检测可以正常运行，必须跑一次；为了让启动按钮尽快可用，需要尽早执行；为了与 PageLaunchLeft 联动，需要为 0 而不是 GetUuid
 
@@ -449,8 +443,8 @@ Public Class FormMain
             If Settings.Get(Of Integer)("SystemEulaVersion") < EulaVersion Then
                 Select Case MyMsgBox(
                     If(Settings.Get(Of Integer)("SystemEulaVersion") = 0,
-                        "在使用 PCL 前，请先阅读用户协议与免责声明。",
-                        $"PCL 的用户协议与免责声明已更新。{vbCrLf}请阅读更新后的用户协议与免责声明。"),
+                        "在使用 MCL 前，请先阅读用户协议与免责声明。",
+                        $"MCL 的用户协议与免责声明已更新。{vbCrLf}请阅读更新后的用户协议与免责声明。"),
                         "协议授权", "同意", "拒绝", "查看用户协议与免责声明",
                         Button3Action:=Sub() OpenWebsite("https://shimo.im/docs/rGrd8pY8xWkt6ryW"))
                     Case 1
@@ -463,7 +457,7 @@ Public Class FormMain
             Try
                 JavaInit() '延后到同意协议后再执行，避免在初次启动时进行进程操作
                 Thread.Sleep(100)
-                DlClientListMojangLoader.Start(1) 'PCL 会同时根据这里的加载结果决定是否使用官方源进行下载
+                DlClientListMojangLoader.Start(1) 'MCL 会同时根据这里的加载结果决定是否使用官方源进行下载
                 RunCountSub()
                 ServerLoader.Start()
                 RunInNewThread(AddressOf TryClearTaskTemp, "TryClearTaskTemp", ThreadPriority.BelowNormal)
@@ -488,13 +482,13 @@ Public Class FormMain
         If BuildType = BuildTypes.Snapshot Then
             Select Case Settings.Get(Of Integer)("SystemCount")
                 Case 1
-                    MyMsgBox("欢迎使用 PCL 快照版！" & vbCrLf &
+                    MyMsgBox("欢迎使用 MCL 快照版！" & vbCrLf &
                              "快照版包含尚未在正式版发布的测试性功能，仅用于赞助者本人尝鲜。所以请不要发给其他人或者用于制作整合包哦！" & vbCrLf &
                              "如果你并非通过赞助或赞助者本人邀请进群获得的本程序，那么可能是有人在违规传播，记得提醒他一下啦。", "快照版使用说明")
             End Select
             If Settings.Get(Of Integer)("SystemCount") >= 99 Then
                 If ThemeUnlock(6, False) Then
-                    MyMsgBox("你已经使用了 99 次 PCL 啦，感谢你长期以来的支持！" & vbCrLf &
+                    MyMsgBox("你已经使用了 99 次 MCL 啦，感谢你长期以来的支持！" & vbCrLf &
                              "隐藏主题 铁杆粉 已解锁！", "提示")
                 End If
             End If
@@ -526,7 +520,7 @@ Public Class FormMain
             Dim UnlockedTheme As New List(Of String)(Settings.Get(Of String)("UiLauncherThemeHide2").ToString.Split("|"))
             UnlockedTheme.Remove("13")
             Settings.Set("UiLauncherThemeHide2", UnlockedTheme.Join("|"c))
-            MyMsgBox("由于新版 PCL 修改了欧皇彩的解锁方式，你需要重新解锁欧皇彩。" & vbCrLf &
+            MyMsgBox("由于新版 MCL 修改了欧皇彩的解锁方式，你需要重新解锁欧皇彩。" & vbCrLf &
                      "多谢各位的理解啦！", "重新解锁提醒")
         End If
         '重置滑稽彩
@@ -534,7 +528,7 @@ Public Class FormMain
             Dim UnlockedTheme As New List(Of String)(Settings.Get(Of String)("UiLauncherThemeHide2").ToString.Split("|"))
             UnlockedTheme.Remove("12")
             Settings.Set("UiLauncherThemeHide2", UnlockedTheme.Join("|"c))
-            MyMsgBox("由于新版 PCL 修改了滑稽彩的解锁方式，你需要重新解锁滑稽彩。" & vbCrLf &
+            MyMsgBox("由于新版 MCL 修改了滑稽彩的解锁方式，你需要重新解锁滑稽彩。" & vbCrLf &
                      "多谢各位的理解啦！", "重新解锁提醒")
         End If
         '移动自定义皮肤
@@ -654,7 +648,7 @@ Public Class FormMain
                 IsLogShown = True
                 StartProcess(Paths.Base & "MCL\Log1.txt")
             End If
-            Thread.Sleep(500) '防止 PCL 在记事本打开前就被掐掉
+            Thread.Sleep(500) '防止 MCL 在记事本打开前就被掐掉
         End If
         Logger.Info($"程序已退出，返回值：{ReturnCode}")
         ConfigUtils.SaveAll()
@@ -785,8 +779,8 @@ Public Class FormMain
                     FrmSetupUI.PanLogoChange.Visibility = Visibility.Collapsed
                 End If
             Case 1 '默认
-                ShapeTitleLogo.Visibility = Visibility.Visible
-                LabTitleLogo.Visibility = Visibility.Collapsed
+                ShapeTitleLogo.Visibility = Visibility.Collapsed
+                LabTitleLogo.Visibility = Visibility.Visible
                 ImageTitleLogo.Visibility = Visibility.Collapsed
                 If Not IsNothing(FrmSetupUI) Then
                     FrmSetupUI.CheckLogoLeft.Visibility = Visibility.Collapsed
@@ -820,7 +814,11 @@ Public Class FormMain
         End Select
         FrmSetupUI?.CardLogo.TriggerForceResize()
         '标题栏文本
-        LabTitleLogo.Text = Settings.Get(Of String)("UiLogoText")
+        If Settings.Get(Of Integer)("UiLogoType") = 1 Then
+            LabTitleLogo.Text = "MCL"
+        Else
+            LabTitleLogo.Text = Settings.Get(Of String)("UiLogoText")
+        End If
         '标题栏文本是否居左
         PanTitleMain.ColumnDefinitions(0).Width = New GridLength(If(Settings.Get(Of Boolean)("UiLogoLeft") AndAlso Settings.Get(Of Integer)("UiLogoType") = 0, 0, 1), GridUnitType.Star)
     End Sub
@@ -1118,7 +1116,7 @@ Public Class FormMain
             End If
             'RAR 处理
             If Extension = "rar" Then
-                Hint("PCL 无法处理 rar 格式的压缩包，请在解压后重新压缩为 zip 格式再试！", HintType.Red)
+                Hint("MCL 无法处理 rar 格式的压缩包，请在解压后重新压缩为 zip 格式再试！", HintType.Red)
                 Return
             End If
             '错误报告分析
@@ -1134,7 +1132,7 @@ Public Class FormMain
                 Logger.Error(ex, "自主错误报告分析失败")
             End Try
             '未知操作
-            Hint("PCL 无法确定适合的操作……", HintType.Red)
+            Hint("MCL 无法确定适合的操作……", HintType.Red)
         End Sub, "文件拖拽")
     End Sub
 
@@ -1593,8 +1591,8 @@ Public Class FormMain
 #Region "侧边栏背景按页面切换"
             PanSideNav.Background = Brushes.Transparent
             Try
-                '侧边栏头像：直接复用启动页（MySkin 控件）已加载的皮肤头像
-                NavAvatarRefreshFromLaunchPage()
+                '侧边栏头像：取当前账号皮肤裁出脸部
+                NavAvatarRefresh()
             Catch ex As Exception
             End Try
 #End Region
@@ -1613,34 +1611,33 @@ Public Class FormMain
     End Sub
 
     ''' <summary>
-    ''' 从启动页的 MySkin 皮肤控件同步侧边栏头像；若启动页尚未加载皮肤，则回退到本地默认皮肤。
+    ''' 侧边栏头像：取当前账号皮肤，裁出脸部填满圆框；加载未完成时回退本地默认皮肤。
     ''' </summary>
-    Public Sub NavAvatarRefreshFromLaunchPage()
+    Public Sub NavAvatarRefresh()
         Try
-            Dim SkinCtrl As MySkin = FindSkinControl(FrmLaunchLeft.PanLogin)
-            If SkinCtrl IsNot Nothing AndAlso SkinCtrl.ImgBack IsNot Nothing AndAlso SkinCtrl.ImgBack.Source IsNot Nothing Then
-                NavAvatar.Source = SkinCtrl.ImgBack.Source
-                Return
+            Dim Loader = CurrentSkinLoader()
+            If Loader Is Nothing Then Return
+            NavSkin.Loader = Loader
+            If Loader.State = LoadState.Finished AndAlso Not String.IsNullOrEmpty(CType(Loader.Output, String)) Then
+                NavSkin.Load()
+            Else
+                NavSkin.Clear()
             End If
-            '回退：本地默认皮肤
-            Dim F As String = PathImage & "Skins/" & McSkinSex(McLoginLegacyUuid(Settings.Get(Of String)("UserName"))) & ".png"
-            If Not IO.File.Exists(F) Then F = PathImage & "Skins/Steve.png"
-            NavAvatar.Source = New BitmapImage(New Uri(F))
         Catch ex As Exception
-            Logger.Error(ex, "侧边栏头像同步失败")
+            Logger.Error(ex, "侧边栏头像刷新失败")
         End Try
     End Sub
+
     ''' <summary>
-    ''' 在可视化树中递归查找第一个 MySkin 控件。
+    ''' 获取当前登录方式对应的皮肤加载器。
     ''' </summary>
-    Private Function FindSkinControl(Element As DependencyObject) As MySkin
-        If Element Is Nothing Then Return Nothing
-        If TypeOf Element Is MySkin Then Return CType(Element, MySkin)
-        Dim Count As Integer = VisualTreeHelper.GetChildrenCount(Element)
-        For i As Integer = 0 To Count - 1
-            Dim Result = FindSkinControl(VisualTreeHelper.GetChild(Element, i))
-            If Result IsNot Nothing Then Return Result
-        Next
+    Private Function CurrentSkinLoader() As LoaderTask(Of (String, String), String)
+        Select Case Settings.Get(Of McLoginType)("LoginType")
+            Case McLoginType.Ms : Return PageLaunchLeft.SkinMs
+            Case McLoginType.Legacy : Return PageLaunchLeft.SkinLegacy
+            Case McLoginType.Nide : Return PageLaunchLeft.SkinNide
+            Case McLoginType.Auth : Return PageLaunchLeft.SkinAuth
+        End Select
         Return Nothing
     End Function
     Private Sub PageChangeAnim(TargetLeft As FrameworkElement, TargetRight As FrameworkElement)

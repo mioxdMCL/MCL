@@ -1,21 +1,15 @@
-﻿'由于包含加解密等安全信息，本文件中的部分代码已被删除
-
+﻿
 Friend Module ModSecret
 
-    '标注 PCL 的不同分支，仅用于替换标记
     Public Const VersionBranchMain As String = "OpenSource"
-    '在开源版的注册表与常规版的注册表隔离，以防数据冲突
     Public Const RegFolder As String = "PCLDebug"
-    '用于微软登录的 ClientId（已从源码中移除以防泄露，如需正版登录请自行注册 Azure 应用并填写）
     Public OAuthClientId As String = ""
-    'CurseForge API Key（本改版不携带任何官方密钥）
     Public CurseForgeAPIKey As String = ""
-    '用于匿名数据收集的腾讯云日志服务上报 URL，形如 https://{region}.cls.tencentcs.com/track?topic_id={topic_id}
     Public Const ClsBaseUrl As String = ""
 
 #Region "网络鉴权"
 
-    Public Const RestrictMcDownload As Boolean = True
+    Public Const RestrictMcDownload As Boolean = False
     Friend Function SecretCdnSign(UrlWithMark As String) As String
         If Not UrlWithMark.EndsWithF("{CDN}") Then Return UrlWithMark
         Return UrlWithMark.Replace("{CDN}", "").Replace(" ", "%20")
@@ -28,9 +22,9 @@ Friend Module ModSecret
             If Url.Contains("baidupcs.com") OrElse Url.Contains("baidu.com") Then
                 Req.Headers.Add("User-Agent", "LogStatistic")  '#4951
             ElseIf SimulateBrowserHeaders Then
-                Req.Headers.Add("User-Agent", $"PCL2/{VersionBaseName}.{CInt(BuildType)} Mozilla/5.0 AppleWebKit/537.36 Chrome/63.0.3239.132 Safari/537.36")
+                Req.Headers.Add("User-Agent", $"MCL2/{VersionBaseName}.{CInt(BuildType)} Mozilla/5.0 AppleWebKit/537.36 Chrome/63.0.3239.132 Safari/537.36")
             Else
-                Req.Headers.Add("User-Agent", $"PCL2/{VersionBaseName}.{CInt(BuildType)}")
+                Req.Headers.Add("User-Agent", $"MCL2/{VersionBaseName}.{CInt(BuildType)}")
             End If
         End If
         If Not SimulateBrowserHeaders Then Req.Headers.Add("Referer", $"http://{VersionCode}.open.pcl2.server/")
@@ -246,10 +240,10 @@ Friend Module ModSecret
     End Sub
 
     ''' <summary>
-    ''' 确保 PathTemp/Latest.exe 是最新正式版的 PCL，它会被用于整合包打包。
+    ''' 确保 PathTemp/Latest.exe 是最新正式版的 MCL，它会被用于整合包打包。
     ''' 如果不是，则下载一个。
     ''' </summary>
-    Friend Sub DownloadLatestPCL(Optional LoaderToSyncProgress As LoaderBase = Nothing)
+    Friend Sub DownloadLatestMCL(Optional LoaderToSyncProgress As LoaderBase = Nothing)
         '注意：如果要自行实现这个功能，请换用另一个文件路径，以免与官方版本冲突
     End Sub
 
@@ -282,7 +276,7 @@ Friend Module ModSecret
         End Get
     End Property
 
-    Private Const UnlockKey As String = "MCL-Sponsor-0124-MioCraft"
+    Private Const UnlockKey As String = ""
 
     Public Sub InputPotatoCode(IsUpdating As Boolean)
         RunInUiWait(Sub() MyMsgBox("请在 设置 → 个性化 → 主题 区域的解锁码输入框中输入解锁码。", "输入解锁码"))

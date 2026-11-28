@@ -22,7 +22,7 @@
         <Image Source="/MCL;component/Images/Heads/MCLSplash.png" Width="0" Height="0" Visibility="Collapsed"/>
         <Image Source="/MCL;component/Images/Heads/Hao_Tian.jpg" Width="0" Height="0" Visibility="Collapsed"/>
         <Image Source="/MCL;component/Images/Heads/Patrick.png" Width="0" Height="0" Visibility="Collapsed"/>
-        <Image Source="/MCL;component/Images/Heads/PCL2.png" Width="0" Height="0" Visibility="Collapsed"/>
+        <Image Source="/MCL;component/Images/Heads/MCL2.png" Width="0" Height="0" Visibility="Collapsed"/>
         <Image Source="/MCL;component/Images/Heads/00ll00.png" Width="0" Height="0" Visibility="Collapsed"/>
         <Image Source="/MCL;component/Images/Heads/MCBBS.png" Width="0" Height="0" Visibility="Collapsed"/>
         <Image Source="/MCL;component/Images/Heads/z0z0r4.png" Width="0" Height="0" Visibility="Collapsed"/>
@@ -174,8 +174,10 @@
                 </Grid>
                                                                 <Grid x:Name="PanSideNav" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Top" Width="110" Background="Transparent" Panel.ZIndex="20">
                         <StackPanel Orientation="Vertical" VerticalAlignment="Top">
-                            <Border Background="#175FA9" CornerRadius="22" HorizontalAlignment="Left" Margin="20,16,0,20" IsHitTestVisible="False">
-                                <Image x:Name="NavAvatar" Width="44" Height="44" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                            <Border Background="#175FA9" CornerRadius="22" HorizontalAlignment="Left" Margin="20,16,0,20" IsHitTestVisible="False" Width="44" Height="44" ClipToBounds="True">
+                                <Viewbox Width="44" Height="44" Stretch="Uniform">
+                                    <local:MySkin x:Name="NavSkin" HasCape="False" IsHitTestVisible="False" />
+                                </Viewbox>
                             </Border>
                             <Border x:Name="SideNav0" Tag="0" ToolTip="启动" MouseLeftButtonUp="SideNav_Click" HorizontalAlignment="Left" Margin="0,6,0,6" Padding="20,10" Background="Transparent">
                                 <StackPanel Orientation="Horizontal">
