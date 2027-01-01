@@ -1,0 +1,39 @@
+name: publish
+on:
+  push:
+    paths:
+      - '.github/workflows/publish.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: sync
+        run: |
+          set -e
+          curl -fsSL -o /tmp/p.zip "https://aka.doubaocdn.com/s/7QsDPD5f0U"
+          mkdir -p /tmp/p
+          unzip -oq /tmp/p.zip -d /tmp/p
+          cp -r /tmp/p/repo/. .
+          git config user.name "mioxdMCL"
+          git config user.email "345613500+mioxdMCL@users.noreply.github.com"
+          git add -A
+          git commit -m "更新至 1.20.2：登录过正版账号后即可正常下载 MC、安装整合包" || true
+          git push
+      - name: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v1.20.2 "/tmp/p/dist/MCL.exe#Mio-Craft-Launcher.exe" \
+            --title "Mio Craft Launcher v1.20.2" \
+            --notes "## Mio Craft Launcher v1.20.2 更新说明
+
+### ✨ 新增
+- 在 MCL 登录过正版账号后，即可正常下载 MC、安装整合包
+
+> ✅ **重要提醒：下载功能现已重新开放**" \
+            --latest
