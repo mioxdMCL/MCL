@@ -1107,7 +1107,7 @@ Public Class FormMain
                     RunInUi(Sub() FrmMain.PageChange(FormMain.PageType.TaskManager))
                     Return
                 Catch ex As Exception
-                    If RestrictMcDownload AndAlso ex.Message = "为遵守相关法律法规，MCL 暂时不再提供 MC 下载功能，非常抱歉 qwq……" Then
+                    If Not CanDownloadMc AndAlso ex.Message = McDownloadLoginRequiredMessage Then
                         Hint(ex.Message, HintType.Red)
                         Return
                     End If
