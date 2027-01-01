@@ -3,9 +3,50 @@ Public Module ModDownload
 #Region "DlClient* | Minecraft 客户端"
 
     Public Const McDownloadLoginRequiredMessage As String = "需要登录正版账号后才能下载游戏！请在启动页选择【正版】并登录，然后再试。"
+    Public Const McDownloadVerifyingMessage As String = "正在向微软校验正版账号，请稍等几秒后再试。"
     Public ReadOnly Property CanDownloadMc As Boolean
         Get
-            Return Not RestrictMcDownload AndAlso Settings.Get(Of Boolean)("HintBuy")
+            Return IsMsAccountReady
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' 登录态变了以后，如果正停在下载页，就让页面按当前判定重绑一次，红字和列表不会对不上。
+    ''' </summary>
+    Public Sub RefreshDownloadPageIfNeeded()
+        If FrmMain Is Nothing Then Return
+        If FrmMain.PageCurrent.Page <> FormMain.PageType.Download Then Return
+        RunInUi(Sub()
+                    If FrmMain Is Nothing OrElse FrmMain.PageCurrent.Page <> FormMain.PageType.Download Then Return
+                    If FrmDownloadInstall Is Nothing Then Return
+                    FrmDownloadInstall.LoaderInit()
+                End Sub)
+    End Sub
+
+    ''' <summary>
+    ''' 被拦下时的提示文案：校验进行中和非正版登录分开提示。
+    ''' </summary>
+    Public ReadOnly Property McDownloadBlockMessage As String
+        Get
+            If MsAccountVerifyRunning Then Return McDownloadVerifyingMessage
+            If MsAccountRejected Then Return "正版账号校验未通过，请重新登录正版账号后再试。"
+            Return McDownloadLoginRequiredMessage
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' 当前登录方式是否为正版微软账号，且该账号的令牌已通过微软服务器在线确认。
+    ''' 光有本地缓存字符串不算数，离线、第三方、伪造缓存或未登录时一律返回 False。
+    ''' </summary>
+    Public ReadOnly Property IsMsAccountReady As Boolean
+        Get
+            If Settings.Get(Of McLoginType)("LoginType") <> McLoginType.Ms Then Return False
+            If String.IsNullOrEmpty(Settings.Get(Of String)("CacheMsV2OAuthRefresh")) Then Return False
+            '微软已经明确否掉这个令牌，直接拦
+            If MsAccountRejected Then Return False
+            '没被否掉就按已登录放行，同时后台再确认一次；网络不通不牵连正版用户
+            If MsAccountVerifiedTime < ToUnixTimestampUtc(Date.UtcNow.AddMinutes(-30)) Then MsAccountVerifyAsync()
+            Return True
         End Get
     End Property
 

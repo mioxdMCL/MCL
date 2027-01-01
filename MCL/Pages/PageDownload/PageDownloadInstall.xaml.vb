@@ -12,10 +12,16 @@ Public Class PageDownloadInstall
         McDownloadForgeRecommendedRefresh()
     End Sub
 
+    '当前页面绑定的门禁状态：-1 未绑定，0 允许下载，1 拦截
+    Private GateBound As Integer = -1
     Public Overridable Sub LoaderInit() Handles Me.Initialized
         ControlInit()
-        If Not CanDownloadMc Then
-            PageLoaderInit(LoadMinecraft, PanLoad, PanAllBack, Nothing, New LoaderTask(Of String, DlClientListResult)("关闭下载", Sub() Throw New Exception(McDownloadLoginRequiredMessage)), AddressOf LoadMinecraft_OnFinish)
+        Dim Gate As Integer = If(CanDownloadMc, 0, 1)
+        If Gate = GateBound Then Return
+        GateBound = Gate
+        If Gate = 1 Then
+            '判定在代码里，没通过就不发任何列表请求，直接给红字提示
+            PageLoaderInit(LoadMinecraft, PanLoad, PanAllBack, Nothing, New LoaderTask(Of String, DlClientListResult)("正版校验", Sub() Throw New Exception(McDownloadBlockMessage)), AddressOf LoadMinecraft_OnFinish)
         Else
             PageLoaderInit(LoadMinecraft, PanLoad, PanAllBack, Nothing, DlClientListLoader, AddressOf LoadMinecraft_OnFinish)
         End If
@@ -29,6 +35,8 @@ Public Class PageDownloadInstall
             If DlClientListLoader.State = LoadState.Finished Then TrySelectWaitingVersion()
         End If
         IsLoad = True
+        '每次进页面按当前登录态核对一次：切成离线要立刻锁上，切回正版要立刻放开
+        If GateBound <> If(CanDownloadMc, 0, 1) Then LoaderInit()
         PanBack.ScrollToHome()
         DlOptiFineListLoader.Start()
         DlLiteLoaderListLoader.Start()
@@ -1165,7 +1173,7 @@ Public Class PageDownloadInstall
 
     Public Overridable Sub StartInstall(Request As McInstallRequest)
         If Not CanDownloadMc Then
-            Hint(McDownloadLoginRequiredMessage, HintType.Red)
+            Hint(McDownloadBlockMessage, HintType.Red)
             Return
         End If
         '确认版本隔离

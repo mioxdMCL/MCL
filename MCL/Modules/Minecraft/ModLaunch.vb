@@ -557,6 +557,7 @@ NextInner:
                 .ProfileJson = Settings.Get(Of String)("CacheMsV2ProfileJson")
             }
             McLaunchLog("无需登录，AccessToken 尚未过期")
+            MsAccountVerifyAsync() '本地缓存不算数，顺手跟微软确认一次
             GoTo SkipLogin
         End If
         '尝试登录
@@ -597,6 +598,10 @@ Relogin:
         Settings.Set("CacheMsV2Name", Result.UserName)
         Settings.Set("CacheMsV2ProfileJson", Result.ProfileJson)
         Settings.Set("CacheMsV2Expires", LoginResult.ExpiresAt)
+        MsAccountVerifiedTime = ToUnixTimestampUtc(Date.UtcNow)
+        MsAccountRejected = False
+        MsAccountVerifyFailed = ""
+        RefreshDownloadPageIfNeeded()
         Dim MsJson As JObject = Settings.Get(Of String)("LoginMsJson").DeserializeJson()
         MsJson.Remove(Input.UserName) '如果更改了玩家名……
         MsJson(Result.UserName) = OAuthRefreshToken
@@ -946,6 +951,69 @@ Retry:
         Dim RefreshToken As String = ResultJson("refresh_token").ToString
         Return (AccessToken, RefreshToken)
     End Function
+    '最近一次通过微软在线确认的时间（Unix 秒），0 表示从未确认过
+    Public MsAccountVerifiedTime As Long
+    Public MsAccountVerifyFailed As String = ""
+    '只有微软明确不认这个令牌时才置真，纯网络问题不算，避免正版用户被误伤
+    Public MsAccountRejected As Boolean
+    Public MsAccountVerifyRunning As Boolean
+    '把本地缓存的刷新令牌真正送到微软换一次 AccessToken，服务器认可才算正版账户
+    Public Function MsAccountVerifyOnline() As Boolean
+        If Settings.Get(Of McLoginType)("LoginType") <> McLoginType.Ms Then Return False
+        Dim RefreshToken As String = Settings.Get(Of String)("CacheMsV2OAuthRefresh")
+        If String.IsNullOrEmpty(RefreshToken) Then Return False
+        Try
+            '和登录流程用同一套请求方式，避免单客户端缓存把上一次失败的结果一直带过来
+            Dim Result As String = NetRequestByClientMultiple("https://login.live.com/oauth20_token.srf", HttpMethod.Post,
+                ThreadCount:=2,
+                Content:=$"client_id={OAuthClientId}&refresh_token={StringUtils.FormUrlEscape(RefreshToken)}&grant_type=refresh_token&scope=XboxLive.signin%20offline_access",
+                ContentType:="application/x-www-form-urlencoded",
+                Timeout:=15000,
+                Headers:={{"Accept-Language", "en-US,en;q=0.5"}, {"X-Requested-With", "XMLHttpRequest"}})
+            Dim ResultJson As JObject = Result.DeserializeJson()
+            Dim NewAccess As JToken = ResultJson("access_token")
+            If NewAccess Is Nothing OrElse String.IsNullOrEmpty(NewAccess.ToString) Then
+                MsAccountVerifyFailed = If(Result.Length > 200, Result.Substring(0, 200), Result)
+                Logger.Warn($"正版账户校验未通过，微软返回：{MsAccountVerifyFailed}")
+                Return False
+            End If
+            Settings.Set("CacheMsV2Access", NewAccess.ToString)
+            Dim NewRefresh As JToken = ResultJson("refresh_token")
+            If NewRefresh IsNot Nothing AndAlso Not String.IsNullOrEmpty(NewRefresh.ToString) Then
+                Settings.Set("CacheMsV2OAuthRefresh", NewRefresh.ToString)
+            End If
+            MsAccountVerifyFailed = ""
+            Return True
+        Catch ex As HttpRequestCodeException
+            '微软明确返回了错误码（比如 invalid_grant），说明这个令牌不成立
+            MsAccountRejected = True
+            MsAccountVerifyFailed = ex.Response
+            Logger.Warn($"正版账户校验未通过，微软返回：{ex.Response}")
+            Return False
+        Catch ex As Exception
+            '连不上、超时之类不算假账号，只记日志
+            Logger.Warn(ex, "正版账户校验请求失败（网络原因）")
+            Return False
+        End Try
+    End Function
+    '后台跑一次校验，结果写入 MsAccountVerifiedTime
+    Public Sub MsAccountVerifyAsync()
+        If MsAccountVerifyRunning Then Return
+        MsAccountVerifyRunning = True
+        RunInNewThread(
+        Sub()
+            Try
+                If MsAccountVerifyOnline() Then
+                    MsAccountVerifiedTime = ToUnixTimestampUtc(Date.UtcNow)
+                    RefreshDownloadPageIfNeeded()
+                End If
+            Catch ex As Exception
+                Logger.Warn(ex, "正版账户校验异常")
+            Finally
+                MsAccountVerifyRunning = False
+            End Try
+        End Sub, "MsAccountVerify", ThreadPriority.BelowNormal)
+    End Sub
     '微软登录步骤 2：从 OAuth AccessToken 获取 XBLToken
     Private Function MsLoginStep2(AccessToken As String) As String
         McLaunchLog("开始微软登录步骤 2/6")

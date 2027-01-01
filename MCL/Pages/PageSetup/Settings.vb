@@ -80,7 +80,7 @@ Public Class Settings
         New Setting("LoginNidePass", "", Source:=Sources.Registry, Encrypted:=True),
         New Setting("LoginAuthEmail", "", Source:=Sources.Registry, Encrypted:=True),
         New Setting("LoginAuthPass", "", Source:=Sources.Registry, Encrypted:=True),
-        New Setting("LoginType", McLoginType.Legacy, Source:=Sources.Registry),
+        New Setting("LoginType", McLoginType.Legacy, Source:=Sources.Registry, OnChanged:=Sub(Value As Object) RefreshDownloadPageIfNeeded()),
         New Setting("LoginPageType", 0),
         New Setting("LaunchSkinID", "", Source:=Sources.Registry, OnChanged:=Sub() PageLaunchLeft.SkinLegacy.Start()),
         New Setting("LaunchSkinType", 0, Source:=Sources.Registry, OnChanged:=AddressOf PageSetupLaunch.UpdateSkinType),

@@ -9,7 +9,7 @@ Public Module ModModpack
     ''' </summary>
     Public Sub ModpackInstall()
         If Not CanDownloadMc Then
-            Hint(McDownloadLoginRequiredMessage, HintType.Red)
+            Hint(McDownloadBlockMessage, HintType.Red)
             Return
         End If
         Dim File As String = Dialogs.SelectFile("选择整合包压缩文件", False, filter:={({"rar", "zip", "mrpack"}, "整合包文件")}).FirstOrDefault() '选择整合包文件
@@ -84,7 +84,7 @@ Public Module ModModpack
                     Throw New Exception("打开整合包文件失败，文件可能损坏或为不支持的压缩包格式", ex)
                 End If
             End Try
-            If Not CanDownloadMc Then Throw New Exception(McDownloadLoginRequiredMessage)
+            If Not CanDownloadMc Then Throw New Exception(McDownloadBlockMessage)
             Select Case PackType
                 Case 0
                     Logger.Info("整合包种类：CurseForge")

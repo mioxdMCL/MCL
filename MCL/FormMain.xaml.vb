@@ -342,6 +342,8 @@ Public Class FormMain
     End Sub
     Private Sub FormMain_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
         ApplicationStartTick = GetTimeMs()
+        '启动就在后台跟微软确认一次正版账户，走到下载页时结果基本已经到了
+        MsAccountVerifyAsync()
         Handle = New WindowInteropHelper(Me).Handle
         '读取设置
         UpdateBackgroundAndTitleBar()
@@ -1107,7 +1109,7 @@ Public Class FormMain
                     RunInUi(Sub() FrmMain.PageChange(FormMain.PageType.TaskManager))
                     Return
                 Catch ex As Exception
-                    If Not CanDownloadMc AndAlso ex.Message = McDownloadLoginRequiredMessage Then
+                    If Not CanDownloadMc AndAlso (ex.Message = McDownloadLoginRequiredMessage OrElse ex.Message = McDownloadVerifyingMessage) Then
                         Hint(ex.Message, HintType.Red)
                         Return
                     End If
